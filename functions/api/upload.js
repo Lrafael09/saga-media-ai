@@ -2,7 +2,7 @@ import { LIMITS, authorized, blockedReason, getUsage, isConfigured, json, monthK
 const MAX_FILE_BYTES = 250 * 1024 * 1024;
 
 export async function onRequestPost({ request, env }) {
-  if (!isConfigured(env)) return json({ error: "Upload bloqueado: proteção de orçamento ainda não está configurada." }, 503);
+  if (!isConfigured(env)) return json({ error: "Uploads desativados até a validação final do sistema. Nenhum arquivo será enviado." }, 503);
   if (!authorized(request, env)) return json({ error: "Acesso não autorizado." }, 401);
   const fileName = request.headers.get("x-file-name") || "arquivo";
   const declaredSize = Number(request.headers.get("x-file-size") || 0);
