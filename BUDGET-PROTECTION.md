@@ -27,7 +27,7 @@ Os endpoints recusam uploads se qualquer binding obrigatório estiver ausente ou
 - Fazer novo deploy para aplicar os bindings ao runtime.
 - Validar /api/health e testar bloqueios sem fazer upload de mídia real.
 
-Enquanto o secret não estiver presente, /api/health informa bloqueado e /api/upload recusa qualquer gravação.
+A interface exige que o Lucas informe a chave privada no campo de sessão. Sem autenticação correta ou sem medição confiável, /api/health e /api/upload bloqueiam a operação.
 
 ## Ainda não habilitado
 Geração por IA, transcrição, clonagem de voz, renderização FFmpeg, downloads e publicação permanecem desativados até cada serviço ter limite próprio mensurável, teto preventivo e confirmação de que cabe na franquia gratuita. Nenhum vídeo é publicado sem aprovação explícita.
