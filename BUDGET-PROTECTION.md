@@ -3,7 +3,7 @@
 Política: R$ 0,00. O código adota bloqueio por padrão (fail closed): sem telemetria ou bindings, não há upload nem processamento.
 
 ## Limites internos
-- R2: **1 GB (1.000.000.000 bytes)** de armazenamento total.
+- R2 temporário: **1 GB (1.000.000.000 bytes)** de ocupação ativa; objetos com prefixo `media/` expiram após 24 horas.
 - Arquivo individual: 250 MiB.
 - R2 Classe A: 10.000 operações/mês no medidor da aplicação.
 - R2 Classe B: 100.000 operações/mês; operações de leitura/download ainda não estão habilitadas.
@@ -12,7 +12,7 @@ Política: R$ 0,00. O código adota bloqueio por padrão (fail closed): sem tele
 - Sem fallback para fornecedor pago, upgrade, billing ou serviço alternativo pago.
 
 ## Estado de segurança
-Os endpoints recusam uploads se qualquer binding obrigatório estiver ausente ou se o medidor D1 falhar. O endpoint reserva duas operações Classe A (listagem + gravação) antes de acessar R2; depois confere o bucket e reserva espaço de forma atômica no D1 antes de gravar. O tamanho real do fluxo é contado no servidor e comparado ao tamanho declarado. Em caso de erro/ambiguidade, bloqueia e mantém as reservas consumidas.
+Os endpoints recusam uploads se qualquer binding obrigatório estiver ausente ou se o medidor D1 falhar. O R2 aplica uma regra de ciclo de vida que expira objetos `media/` após 86.400 segundos; a exclusão efetiva é processada pelo serviço de lifecycle, não necessariamente no segundo exato em que completa 24 horas. O endpoint reserva duas operações Classe A (listagem + gravação) antes de acessar R2; depois confere o bucket e reserva espaço de forma atômica no D1 antes de gravar. O tamanho real do fluxo é contado no servidor e comparado ao tamanho declarado. Em caso de erro/ambiguidade, bloqueia e mantém as reservas consumidas.
 
 **Limitação importante:** os medidores cobrem operações feitas por esta aplicação. Eles não conseguem impedir nem contabilizar ações feitas diretamente no painel Cloudflare ou por outras aplicações que usem a mesma conta/bucket. O bucket deve ser exclusivo da SAGA e o consumo global da conta ainda precisa ser conferido no painel Cloudflare.
 
@@ -33,4 +33,4 @@ Geração por IA, transcrição, clonagem de voz, renderização FFmpeg, downloa
 
 
 ## Referência vocal
-A interface permite gravar, ouvir e enviar uma amostra de voz ao bucket. Isso apenas armazena o áudio de referência; clonagem/replicação depende de um motor compatível escolhido explicitamente pelo usuário e ainda não está implementada.
+A interface permite gravar, ouvir e enviar uma amostra de voz ao espaço temporário. O áudio também expira após 24 horas; clonagem/replicação depende de um motor compatível escolhido explicitamente pelo usuário e ainda não está implementada.
