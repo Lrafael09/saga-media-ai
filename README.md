@@ -30,7 +30,7 @@ Central de produção de conteúdo com IA: recebe vídeos, fotos e referências,
 No Cloudflare Pages, configurar:
 1. R2 binding MEDIA_BUCKET para um bucket exclusivo da SAGA.
 2. D1 binding BUDGET_DB e aplicar migrations/0001_saga_budget.sql.
-3. Secret SAGA_UPLOAD_TOKEN com valor aleatório forte. Nunca colocar esse segredo no repositório.
+3. Secret SAGA_UPLOAD_TOKEN já configurado no Cloudflare Pages. Nunca colocar esse segredo no repositório.
 
 Sem todos os três itens, a API mantém uploads bloqueados. Não considerar upload operacional até a configuração e os testes de bloqueio passarem.
 
