@@ -1,6 +1,6 @@
 import { LIMITS, authorized, getUsage, isConfigured, json, reserveApiRequest } from "../_lib/budget.js";
 export async function onRequestGet({ request, env }) {
-  if (!isConfigured(env)) return json({ status: "locked", uploadsEnabled: false, protectionVerified: false, message: "Uploads bloqueados: falta configurar armazenamento, medidor de orçamento e chave privada." }, 503);
+  if (!isConfigured(env)) return json({ status: "locked", uploadsEnabled: false, protectionVerified: false, message: "Uploads desativados até a validação final do sistema. Nenhum arquivo será enviado." }, 503);
   if (!authorized(request, env)) return json({ status: "locked", uploadsEnabled: false, protectionVerified: false, message: "Informe a chave privada para verificar a proteção." }, 401);
   try {
     await getUsage(env.BUDGET_DB);
