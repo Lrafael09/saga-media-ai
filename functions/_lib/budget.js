@@ -1,6 +1,6 @@
 // SAGA MEDIA AI — fail-closed budget gate.
 export const LIMITS = Object.freeze({
-  storageBytes: 1 * 1024 * 1024 * 1024,
+  storageBytes: 1_000_000_000, // exactly 1 GB decimal
   classA: 10_000,
   classB: 100_000,
   requests: 5_000,
