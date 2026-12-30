@@ -31,7 +31,7 @@ No Cloudflare Pages, configurar:
 1. R2 binding MEDIA_BUCKET para um bucket exclusivo da SAGA.
 2. D1 binding BUDGET_DB e aplicar migrations/0001_saga_budget.sql.
 
-Mesmo com os bindings e o secret já configurados, uploads permanecem desativados porque SAGA_UPLOADS_ENABLED ainda não foi liberado. Só habilitar após a plataforma completa e os testes de bloqueio passarem.
+Quando os bindings R2 e D1 estiverem disponíveis no runtime, o medidor verifica automaticamente os limites. Não é necessário cadastrar token ou variável secreta para liberar a interface.
 
 ## Próximas etapas
 
