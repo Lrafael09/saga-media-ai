@@ -69,7 +69,7 @@ async function refreshProtection() {
       return;
     }
     protection = { verified: true, enabled: true };
-    budgetLock.textContent = 'Medidor ativo. Limite total de 1 GB e limite individual de 250 MiB.';
+    budgetLock.textContent = 'Armazenamento temporário ativo: arquivos de mídia expiram após 24 horas. Limite ativo: 1 GB.';
     budgetLock.classList.remove('is-locked');
     systemStatus.innerHTML = '<i></i> Limites monitorados';
     guardState.textContent = 'Monitorando os limites';
@@ -107,7 +107,7 @@ async function uploadFile(file, customName) {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Upload recusado.');
-    row.textContent = (customName || file.name) + ' — armazenado (' + formatBytes(file.size) + ')';
+    row.textContent = (customName || file.name) + ' — guardado temporariamente por até 24 horas (' + formatBytes(file.size) + ')';
     row.dataset.storageKey = data.key || '';
     await refreshProtection();
     return data;
@@ -176,7 +176,7 @@ saveVoiceButton?.addEventListener('click', async () => {
   voiceStatus.textContent = 'Enviando sua referência de voz para a biblioteca…';
   const result = await uploadFile(file, 'Referência da minha voz');
   if (result) {
-    voiceStatus.textContent = 'Referência de voz salva na biblioteca. O motor de clonagem ainda será escolhido por você.';
+    voiceStatus.textContent = 'Referência de voz guardada temporariamente por até 24 horas. O motor de voz ainda será escolhido por você.';
   } else {
     saveVoiceButton.disabled = false;
     voiceStatus.textContent = 'Não foi possível salvar a referência. Verifique o medidor e tente novamente.';
