@@ -5,7 +5,7 @@ Central de produção de conteúdo com IA: recebe vídeos, fotos e referências,
 ## Regras inegociáveis
 
 - Custo recorrente obrigatório: R$ 0. Não habilitar plano pago, upgrade ou billing sem autorização explícita.
-- Armazenamento R2 limitado internamente a **1 GiB** (não usar os 10 GB completos).
+- Armazenamento R2 limitado internamente a **1 GB (1.000.000.000 bytes)** (não usar os 10 GB completos).
 - Bloquear uploads ao atingir o limite interno; bloquear também quando a medição estiver indisponível ou incerta.
 - Limites internos iniciais: Classe A 10.000/mês; Classe B 100.000/mês; API 5.000 requisições/mês; 500 uploads/mês; arquivo individual 250 MiB.
 - Não depender do computador pessoal do usuário.
