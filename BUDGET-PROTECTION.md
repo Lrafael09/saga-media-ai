@@ -3,7 +3,7 @@
 Política: R$ 0,00. O código adota bloqueio por padrão (fail closed): sem telemetria, bindings ou autorização, não há upload nem processamento.
 
 ## Limites internos
-- R2: **1 GiB (1.073.741.824 bytes)** de armazenamento total.
+- R2: **1 GB (1.000.000.000 bytes)** de armazenamento total.
 - Arquivo individual: 250 MiB.
 - R2 Classe A: 10.000 operações/mês no medidor da aplicação.
 - R2 Classe B: 100.000 operações/mês; operações de leitura/download ainda não estão habilitadas.
