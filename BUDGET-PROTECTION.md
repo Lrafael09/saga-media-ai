@@ -1,6 +1,6 @@
 # SAGA MEDIA AI — proteção obrigatória de orçamento
 
-Política: R$ 0,00. O código adota bloqueio por padrão (fail closed): sem telemetria, bindings ou autorização, não há upload nem processamento.
+Política: R$ 0,00. O código adota bloqueio por padrão (fail closed): sem telemetria ou bindings, não há upload nem processamento.
 
 ## Limites internos
 - R2: **1 GB (1.000.000.000 bytes)** de armazenamento total.
@@ -23,11 +23,14 @@ Os endpoints recusam uploads se qualquer binding obrigatório estiver ausente ou
 - Configuração Pages production e preview definida com fail_open=false.
 
 ## Ainda falta
-- Configurar Secret SAGA_UPLOAD_TOKEN com valor aleatório forte; nunca colocar esse segredo no repositório.
 - Fazer novo deploy para aplicar os bindings ao runtime.
 - Validar /api/health e testar bloqueios sem fazer upload de mídia real.
 
-A interface exige que o Lucas informe a chave privada no campo de sessão. Sem autenticação correta ou sem medição confiável, /api/health e /api/upload bloqueiam a operação.
+A interface não exige token manual. Os endpoints ficam públicos; o medidor D1, o limite de 1 GB e o teto por arquivo continuam bloqueando operações acima dos limites. Isso não protege contra todo abuso externo, portanto o bucket deve ser exclusivo deste projeto.
 
 ## Ainda não habilitado
 Geração por IA, transcrição, clonagem de voz, renderização FFmpeg, downloads e publicação permanecem desativados até cada serviço ter limite próprio mensurável, teto preventivo e confirmação de que cabe na franquia gratuita. Nenhum vídeo é publicado sem aprovação explícita.
+
+
+## Referência vocal
+A interface permite gravar, ouvir e enviar uma amostra de voz ao bucket. Isso apenas armazena o áudio de referência; clonagem/replicação depende de um motor compatível escolhido explicitamente pelo usuário e ainda não está implementada.
