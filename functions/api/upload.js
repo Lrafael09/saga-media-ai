@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
       error: "Upload bloqueado: atingiria ou ultrapassaria o limite interno de 1 GB."
     }, 429);
     const reservation = await env.BUDGET_DB.prepare(
-      "UPDATE saga_budget SET storage_bytes = MAX(storage_bytes, ?) + ?, uploads = uploads + 1, updated_at = CURRENT_TIMESTAMP WHERE month_key = ? AND MAX(storage_bytes, ?) + ? <= ? AND uploads + 1 <= ?"
+      "UPDATE saga_budget SET storage_bytes = ? + ?, uploads = uploads + 1, updated_at = CURRENT_TIMESTAMP WHERE month_key = ? AND ? + ? <= ? AND uploads + 1 <= ?"
     ).bind(actualBytes, declaredSize, key, actualBytes, declaredSize, LIMITS.storageBytes, LIMITS.uploads).run();
     if (!reservation.meta || reservation.meta.changes !== 1) {
       return json({ error: "Limite interno de armazenamento ou uploads atingido. Upload bloqueado." }, 429);
