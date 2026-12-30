@@ -33,7 +33,7 @@ function formatBytes(bytes) {
 }
 async function refreshProtection() {
   try {
-    const response = await fetch('/api/health', { cache: 'no-store' });
+    const response = await fetch('/api/health', { cache: 'no-store', headers: uploadToken ? { 'Authorization': 'Bearer ' + uploadToken } : {} });
     const data = await response.json();
     if (!response.ok || !data.protectionVerified || !data.uploadsEnabled) {
       setLocked(data.message || 'Proteção não confirmada. Operações que consomem recursos bloqueadas.');
