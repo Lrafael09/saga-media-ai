@@ -5,8 +5,6 @@ const prompt = document.querySelector('#creative-prompt');
 const promptFeedback = document.querySelector('#prompt-feedback');
 const budgetLock = document.querySelector('#budget-lock');
 const systemStatus = document.querySelector('#system-status');
-const tokenInput = document.querySelector('#upload-token');
-const unlockButton = document.querySelector('#unlock-upload');
 const storagePercent = document.querySelector('#storage-percent');
 const storageBar = document.querySelector('#storage-bar');
 const storageCaption = document.querySelector('#storage-caption');
@@ -15,9 +13,18 @@ const classAUsage = document.querySelector('#class-a-usage');
 const classBUsage = document.querySelector('#class-b-usage');
 const requestUsage = document.querySelector('#request-usage');
 const uploadUsage = document.querySelector('#upload-usage');
+const startRecordingButton = document.querySelector('#start-recording');
+const stopRecordingButton = document.querySelector('#stop-recording');
+const saveVoiceButton = document.querySelector('#save-voice');
+const voiceStatus = document.querySelector('#voice-status');
+const voicePreview = document.querySelector('#voice-preview');
+
 const INTERNAL_STORAGE_LIMIT = 1_000_000_000;
-let uploadToken = '';
 let protection = { verified: false, enabled: false };
+let recorder = null;
+let recordingChunks = [];
+let voiceBlob = null;
+let voiceStream = null;
 
 function setLocked(message) {
   protection = { verified: false, enabled: false };
@@ -37,10 +44,10 @@ function formatBytes(bytes) {
 }
 async function refreshProtection() {
   try {
-    const response = await fetch('/api/health', { cache: 'no-store', headers: uploadToken ? { 'Authorization': 'Bearer ' + uploadToken } : {} });
+    const response = await fetch('/api/health', { cache: 'no-store' });
     const data = await response.json();
     if (!response.ok || !data.protectionVerified || !data.uploadsEnabled) {
-      setLocked(data.message || 'Proteção não confirmada. Operações que consomem recursos bloqueadas.');
+      setLocked(data.message || 'Proteção de orçamento não confirmada. Operações pausadas.');
       return;
     }
     protection = { verified: true, enabled: true };
@@ -53,49 +60,53 @@ async function refreshProtection() {
     classBUsage.textContent = data.usage.class_b_ops + ' / ' + data.limits.classB;
     requestUsage.textContent = data.usage.api_requests + ' / ' + data.limits.requests;
     uploadUsage.textContent = data.usage.uploads + ' / ' + data.limits.uploads;
-    budgetLock.textContent = 'Proteção ativa. Limite total de 1 GB e limite individual de 250 MB.';
+    budgetLock.textContent = 'Medidor ativo. Limite total de 1 GB e limite individual de 250 MiB.';
     budgetLock.classList.remove('is-locked');
-    systemStatus.innerHTML = '<i></i> Proteção ativa';
+    systemStatus.innerHTML = '<i></i> Limites monitorados';
     guardState.textContent = 'Monitorando os limites';
-    input.disabled = !uploadToken;
-    dropzone.classList.toggle('locked', !uploadToken);
-    dropzone.setAttribute('aria-disabled', String(!uploadToken));
+    input.disabled = false;
+    dropzone.classList.remove('locked');
+    dropzone.setAttribute('aria-disabled', 'false');
+    if (voiceBlob) saveVoiceButton.disabled = false;
   } catch {
     setLocked('Não foi possível consultar o medidor. Uploads e tarefas que consomem recursos estão bloqueados.');
   }
 }
-unlockButton.addEventListener('click', async () => {
-  uploadToken = tokenInput.value.trim();
-  if (!uploadToken) { budgetLock.textContent = 'Informe a chave privada configurada no Cloudflare Pages.'; return; }
-  await refreshProtection();
-  if (protection.verified) {
-    input.disabled = false;
-    dropzone.classList.remove('locked');
-    dropzone.setAttribute('aria-disabled', 'false');
-    budgetLock.textContent = 'Sessão conectada. O limite de 1 GB continua sendo aplicado no servidor.';
-  } else { uploadToken = ''; tokenInput.value = ''; }
-});
-async function uploadFile(file) {
-  if (!protection.verified || !protection.enabled || !uploadToken) { setLocked('Upload bloqueado: proteção ou sessão não confirmada.'); return; }
-  if (file.size > 250 * 1024 * 1024) { budgetLock.textContent = 'Arquivo recusado: o limite individual é 250 MB.'; return; }
+async function uploadFile(file, customName) {
+  if (!protection.verified || !protection.enabled) {
+    setLocked('Upload pausado: não foi possível confirmar os limites do sistema.');
+    return null;
+  }
+  if (file.size > 250 * 1024 * 1024) {
+    budgetLock.textContent = 'Arquivo recusado: o limite individual é 250 MiB.';
+    return null;
+  }
   const row = document.createElement('div');
   row.className = 'asset-item';
-  row.textContent = file.name + ' — enviando com proteção…';
-  assetList.append(row);
+  row.textContent = (customName || file.name) + ' — enviando…';
+  assetList.prepend(row);
   try {
     const response = await fetch('/api/upload', {
       method: 'POST',
-      headers: { 'Authorization': 'Bearer ' + uploadToken, 'Content-Type': 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name), 'X-File-Size': String(file.size), 'X-Media-Type': file.type || 'application/octet-stream' },
+      headers: {
+        'Content-Type': 'application/octet-stream',
+        'X-File-Name': encodeURIComponent(customName || file.name),
+        'X-File-Size': String(file.size),
+        'X-Media-Type': file.type || 'application/octet-stream'
+      },
       body: file
     });
     const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Upload bloqueado.');
-    row.textContent = file.name + ' — armazenado (' + formatBytes(file.size) + ')';
+    if (!response.ok) throw new Error(data.error || 'Upload recusado.');
+    row.textContent = (customName || file.name) + ' — armazenado (' + formatBytes(file.size) + ')';
+    row.dataset.storageKey = data.key || '';
     await refreshProtection();
+    return data;
   } catch (error) {
     row.remove();
     budgetLock.textContent = error.message + ' Nenhum novo trabalho será iniciado.';
-    if (error.message.toLowerCase().includes('bloqueado') || error.message.toLowerCase().includes('limite')) setLocked(error.message);
+    if (/bloquead|limite|medidor/i.test(error.message)) setLocked(error.message);
+    return null;
   }
 }
 input.addEventListener('change', async event => {
@@ -111,8 +122,60 @@ dropzone.addEventListener('drop', async event => {
   if (input.disabled) return;
   for (const file of Array.from(event.dataTransfer.files || [])) await uploadFile(file);
 });
+
+startRecordingButton?.addEventListener('click', async () => {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      voiceStatus.textContent = 'Este navegador não oferece gravação de áudio compatível.';
+      return;
+    }
+    voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recordingChunks = [];
+    const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
+    recorder = new MediaRecorder(voiceStream, mime ? { mimeType: mime } : undefined);
+    recorder.addEventListener('dataavailable', event => {
+      if (event.data.size) recordingChunks.push(event.data);
+    });
+    recorder.addEventListener('stop', () => {
+      voiceBlob = new Blob(recordingChunks, { type: recorder.mimeType || 'audio/webm' });
+      voicePreview.src = URL.createObjectURL(voiceBlob);
+      voicePreview.hidden = false;
+      saveVoiceButton.disabled = !protection.verified;
+      voiceStatus.textContent = 'Gravação pronta: ' + formatBytes(voiceBlob.size) + '. Ouça antes de salvar.';
+      voiceStream?.getTracks().forEach(track => track.stop());
+      voiceStream = null;
+    }, { once: true });
+    recorder.start();
+    startRecordingButton.disabled = true;
+    stopRecordingButton.disabled = false;
+    saveVoiceButton.disabled = true;
+    voiceStatus.textContent = 'Gravando… fale naturalmente, sem música ao fundo.';
+  } catch {
+    voiceStatus.textContent = 'Não foi possível acessar o microfone. Autorize o navegador e tente novamente.';
+  }
+});
+stopRecordingButton?.addEventListener('click', () => {
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  startRecordingButton.disabled = false;
+  stopRecordingButton.disabled = true;
+});
+saveVoiceButton?.addEventListener('click', async () => {
+  if (!voiceBlob) return;
+  const extension = voiceBlob.type.includes('mp4') ? 'm4a' : 'webm';
+  const file = new File([voiceBlob], 'saga-voice-reference-' + Date.now() + '.' + extension, { type: voiceBlob.type || 'audio/webm' });
+  saveVoiceButton.disabled = true;
+  voiceStatus.textContent = 'Enviando sua referência de voz para a biblioteca…';
+  const result = await uploadFile(file, 'Referência da minha voz');
+  if (result) {
+    voiceStatus.textContent = 'Referência de voz salva na biblioteca. O motor de clonagem ainda será escolhido por você.';
+  } else {
+    saveVoiceButton.disabled = false;
+    voiceStatus.textContent = 'Não foi possível salvar a referência. Verifique o medidor e tente novamente.';
+  }
+});
+
 document.querySelector('#save-prompt').addEventListener('click', () => {
   const value = prompt.value.trim();
-  promptFeedback.textContent = value ? 'Orientação salva nesta sessão. A execução criativa será ativada quando os motores gratuitos e protegidos forem conectados.' : 'Escreva uma orientação antes de salvar.';
+  promptFeedback.textContent = value ? 'Orientação registrada nesta sessão. A execução será ativada quando os motores forem conectados.' : 'Escreva uma orientação antes de salvar.';
 });
 refreshProtection();
