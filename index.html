@@ -16,12 +16,12 @@
       <a class="nav-link active" href="#overview"><span>▦</span> Visão geral</a><a class="nav-link" href="#library"><span>▤</span> Biblioteca</a><a class="nav-link" href="#production"><span>◈</span> Formigueiro</a><a class="nav-link" href="#review"><span>◷</span> Revisão</a><a class="nav-link" href="#schedule"><span>▦</span> Programação</a>
     </nav>
     <div class="sidebar-bottom">
-      <div class="storage-mini"><div class="storage-heading"><span>Armazenamento</span><strong id="storage-percent">—</strong></div><div class="progress"><i id="storage-bar" style="width:0%"></i></div><small id="storage-caption">Verificando proteção…</small></div>
+      <div class="storage-mini"><div class="storage-heading"><span>Armazenamento</span><strong id="storage-percent">—</strong></div><div class="progress"><i id="storage-bar" style="width:0%"></i></div><small id="storage-caption">Verificando limites…</small></div>
       <div class="profile"><div class="avatar">L</div><div><strong>Lucas</strong><small>Diretor criativo</small></div><span class="dots">•••</span></div>
     </div>
   </aside>
   <main class="main" id="overview">
-    <header class="topbar"><div><span class="eyebrow">CENTRAL DE PRODUÇÃO</span><h1>Seu conteúdo. Sua direção.</h1></div><div class="top-actions"><span class="system-status" id="system-status"><i></i> Verificando proteção</span><button class="icon-button" aria-label="Notificações">♧</button></div></header>
+    <header class="topbar"><div><span class="eyebrow">CENTRAL DE PRODUÇÃO</span><h1>Seu conteúdo. Sua direção.</h1></div><div class="top-actions"><span class="system-status" id="system-status"><i></i> Verificando limites</span><button class="icon-button" aria-label="Notificações">♧</button></div></header>
     <section class="welcome panel">
       <div class="welcome-copy"><span class="eyebrow lime">SAGA MEDIA AI / STUDIO</span><h2>Ideias viram conteúdo.<br><em>Você dá a palavra final.</em></h2><p>Um conjunto de agentes especializados organiza, cria, edita e verifica. Você aprova cada entrega.</p><a class="text-link" href="#production">Conhecer o formigueiro <span>↗</span></a></div>
       <div class="orbit-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core">S<span>AI</span></div><b class="orbit-dot dot-a"></b><b class="orbit-dot dot-b"></b><b class="orbit-dot dot-c"></b></div>
@@ -37,10 +37,10 @@
         <div class="section-heading"><div><span class="eyebrow">01 / ENTRADA</span><h3>Adicionar materiais</h3></div><span class="tag">Biblioteca</span></div>
         <div class="budget-lock" id="budget-lock" role="status">Verificando limites gratuitos. Uploads permanecem bloqueados até a proteção ser confirmada.</div>
         <div class="budget-metrics"><div><span>Classe A</span><strong id="class-a-usage">—</strong></div><div><span>Classe B</span><strong id="class-b-usage">—</strong></div><div><span>Requisições</span><strong id="request-usage">—</strong></div><div><span>Uploads/mês</span><strong id="upload-usage">—</strong></div></div>
-        <label class="dropzone locked" for="media-input" id="dropzone" aria-disabled="true"><span class="upload-icon">↑</span><strong>Envio protegido de arquivos</strong><span>Vídeos, fotos e áudios</span><small>Limite interno total: 1 GB · limite por arquivo: 250 MB</small><input id="media-input" type="file" accept="video/*,image/*,audio/*" multiple disabled></label>
-        <div class="upload-auth"><label for="upload-token">Chave privada de acesso</label><input id="upload-token" type="password" autocomplete="off" placeholder="Configure a chave no Cloudflare Pages"><button id="unlock-upload" class="secondary-button" type="button">Conectar sessão</button></div>
-        <div class="asset-list" id="asset-list"><div class="empty-state">Sua biblioteca está aguardando a conexão segura.</div></div>
-        <p class="notice">Nenhum arquivo é enviado enquanto o medidor de orçamento, o bucket e a chave privada não estiverem configurados e verificados.</p>
+        <label class="dropzone locked" for="media-input" id="dropzone" aria-disabled="true"><span class="upload-icon">↑</span><strong>Adicionar arquivos à biblioteca</strong><span>Vídeos, fotos e áudios</span><small>Limite interno total: 1 GB · limite por arquivo: 250 MB</small><input id="media-input" type="file" accept="video/*,image/*,audio/*" multiple disabled></label>
+        
+        <div class="asset-list" id="asset-list"><div class="empty-state">Sua biblioteca ainda está vazia.</div></div>
+        <p class="notice">Os uploads não exigem token manual. O limite de armazenamento e os tetos internos continuam sendo conferidos no servidor.</p>
       </section>
       <section class="panel schedule-panel" id="schedule">
         <div class="section-heading"><div><span class="eyebrow">02 / ROTINA</span><h3>Agenda de entregas</h3></div><span class="tag tag-live">Horário de Brasília</span></div>
@@ -58,9 +58,15 @@
         <article class="agent-card"><b>05</b><strong>Controle de qualidade</strong><small>Confere proporção, resolução e exportação.</small><span>Aguardando pipeline</span></article>
         <article class="agent-card guard-agent"><b>06</b><strong>Guardião do orçamento</strong><small>Vigia armazenamento, operações e serviços.</small><span id="guard-agent-state">Proteção em verificação</span></article>
       </div>
-      <div class="prompt-box"><textarea id="creative-prompt" rows="3" placeholder="Dê uma direção criativa para a SAGA. Ex.: cortes rápidos, legenda forte nos primeiros 2 segundos e sem transições exageradas..."></textarea><button id="save-prompt" class="primary-button">Salvar orientação <span>↗</span></button></div><div class="prompt-feedback" id="prompt-feedback" aria-live="polite"></div>
+      <section class="voice-panel" id="voice">
+<div class="section-heading"><div><span class="eyebrow">04 / IDENTIDADE DE ÁUDIO</span><h3>Minha voz</h3><p class="section-subtitle">Grave uma amostra limpa para servir de referência ao futuro motor de voz.</p></div><span class="tag">Sua gravação</span></div>
+<div class="voice-recorder"><div class="voice-status" id="voice-status" aria-live="polite">Nenhuma gravação nesta sessão.</div>
+<div class="voice-controls"><button id="start-recording" class="primary-button" type="button">● Gravar minha voz</button><button id="stop-recording" class="secondary-button" type="button" disabled>Parar gravação</button><button id="save-voice" class="secondary-button" type="button" disabled>Salvar referência</button></div>
+<audio id="voice-preview" controls hidden></audio>
+<p class="notice">Grave em local silencioso, falando naturalmente por 30 a 60 segundos. A amostra será guardada como referência; a replicação só será ativada quando você escolher e conectarmos um motor compatível. Sua voz não será publicada automaticamente.</p></div></section>
+<div class="prompt-box"><textarea id="creative-prompt" rows="3" placeholder="Dê uma direção criativa para a SAGA. Ex.: cortes rápidos, legenda forte nos primeiros 2 segundos e sem transições exageradas..."></textarea><button id="save-prompt" class="primary-button">Salvar orientação <span>↗</span></button></div><div class="prompt-feedback" id="prompt-feedback" aria-live="polite"></div>
     </section>
-    <section class="panel review-panel" id="review"><div class="section-heading"><div><span class="eyebrow">04 / CONTROLE FINAL</span><h3>Sua revisão</h3></div><span class="tag">Você aprova</span></div><div class="review-empty"><div class="review-symbol">✓</div><div><strong>Nenhuma edição aguardando revisão</strong><p>As operárias só poderão entregar um vídeo quando o pipeline de IA e edição estiver conectado. Publicação exige sua aprovação explícita.</p></div></div></section>
+    <section class="panel review-panel" id="review"><div class="section-heading"><div><span class="eyebrow">05 / CONTROLE FINAL</span><h3>Sua revisão</h3></div><span class="tag">Você aprova</span></div><div class="review-empty"><div class="review-symbol">✓</div><div><strong>Nenhuma edição aguardando revisão</strong><p>As operárias só poderão entregar um vídeo quando o pipeline de IA e edição estiver conectado. Publicação exige sua aprovação explícita.</p></div></div></section>
     <footer><span>SAGA MEDIA AI <b>•</b> BUILT THROUGH THE STRUGGLE</span><span>Proteção de orçamento · v0.2</span></footer>
   </main>
 </div>
