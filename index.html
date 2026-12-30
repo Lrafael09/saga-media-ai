@@ -36,6 +36,7 @@
       <section class="panel upload-panel" id="library">
         <div class="section-heading"><div><span class="eyebrow">01 / ENTRADA</span><h3>Adicionar materiais</h3></div><span class="tag">Biblioteca</span></div>
         <div class="budget-lock" id="budget-lock" role="status">Verificando limites gratuitos. Uploads permanecem bloqueados até a proteção ser confirmada.</div>
+        <div class="budget-metrics"><div><span>Classe A</span><strong id="class-a-usage">—</strong></div><div><span>Classe B</span><strong id="class-b-usage">—</strong></div><div><span>Requisições</span><strong id="request-usage">—</strong></div><div><span>Uploads/mês</span><strong id="upload-usage">—</strong></div></div>
         <label class="dropzone locked" for="media-input" id="dropzone" aria-disabled="true"><span class="upload-icon">↑</span><strong>Envio protegido de arquivos</strong><span>Vídeos, fotos e áudios</span><small>Limite interno total: 1 GB · limite por arquivo: 250 MB</small><input id="media-input" type="file" accept="video/*,image/*,audio/*" multiple disabled></label>
         <div class="upload-auth"><label for="upload-token">Chave privada de acesso</label><input id="upload-token" type="password" autocomplete="off" placeholder="Configure a chave no Cloudflare Pages"><button id="unlock-upload" class="secondary-button" type="button">Conectar sessão</button></div>
         <div class="asset-list" id="asset-list"><div class="empty-state">Sua biblioteca está aguardando a conexão segura.</div></div>
