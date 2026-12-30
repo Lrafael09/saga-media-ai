@@ -32,7 +32,7 @@ No Cloudflare Pages, configurar:
 2. D1 binding BUDGET_DB e aplicar migrations/0001_saga_budget.sql.
 3. Secret SAGA_UPLOAD_TOKEN já configurado no Cloudflare Pages. Nunca colocar esse segredo no repositório.
 
-Sem todos os três itens, a API mantém uploads bloqueados. Não considerar upload operacional até a configuração e os testes de bloqueio passarem.
+Mesmo com os bindings e o secret já configurados, uploads permanecem desativados porque SAGA_UPLOADS_ENABLED ainda não foi liberado. Só habilitar após a plataforma completa e os testes de bloqueio passarem.
 
 ## Próximas etapas
 
