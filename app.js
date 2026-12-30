@@ -11,7 +11,7 @@ const storagePercent = document.querySelector('#storage-percent');
 const storageBar = document.querySelector('#storage-bar');
 const storageCaption = document.querySelector('#storage-caption');
 const guardState = document.querySelector('#guard-agent-state');
-const INTERNAL_STORAGE_LIMIT = 1024 * 1024 * 1024;
+const INTERNAL_STORAGE_LIMIT = 1_000_000_000;
 let uploadToken = '';
 let protection = { verified: false, enabled: false };
 
