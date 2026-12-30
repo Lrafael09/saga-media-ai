@@ -25,3 +25,13 @@
 .budget-metrics span{display:block;font-size:8px;color:var(--muted)}
 .budget-metrics strong{display:block;font:600 10px 'Space Grotesk';color:var(--lime);margin-top:5px}
 @media(max-width:650px){.budget-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Gravador de referência vocal */
+.voice-panel{margin-top:14px;padding:21px;background:var(--panel);border:1px solid var(--line);border-radius:11px}
+.voice-recorder{padding:15px;border:1px solid var(--line);border-radius:8px;background:#0e120f}
+.voice-status{font-size:11px;color:#c5d0c6;margin-bottom:12px;min-height:16px}
+.voice-controls{display:flex;flex-wrap:wrap;gap:8px}
+.voice-controls button{min-height:38px}
+.voice-recorder audio{display:block;width:100%;margin-top:14px}
+.voice-recorder .notice{margin-top:12px}
+@media(max-width:650px){.voice-panel{padding:16px}.voice-controls{display:grid;grid-template-columns:1fr}.voice-controls button{width:100%}}
