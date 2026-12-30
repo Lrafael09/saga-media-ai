@@ -11,7 +11,7 @@ export function json(data, status = 200) {
 }
 export function monthKey() { return new Date().toISOString().slice(0, 7); }
 export function isConfigured(env) {
-  return Boolean(env.MEDIA_BUCKET && env.BUDGET_DB && env.SAGA_UPLOADS_ENABLED === "true");
+  return Boolean(env.MEDIA_BUCKET && env.BUDGET_DB);
 }
 export async function getUsage(db) {
   const key = monthKey();
