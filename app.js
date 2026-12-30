@@ -26,7 +26,7 @@ let recordingChunks = [];
 let voiceBlob = null;
 let voiceStream = null;
 
-function setLocked(message) {
+function setLocked(message, { keepMeter = false } = {}) {
   protection = { verified: false, enabled: false };
   input.disabled = true;
   dropzone.classList.add('locked');
@@ -34,9 +34,24 @@ function setLocked(message) {
   budgetLock.textContent = message;
   budgetLock.classList.add('is-locked');
   systemStatus.innerHTML = '<i></i> Sistema pausado';
-  storagePercent.textContent = '—';
-  storageCaption.textContent = 'Consumo não verificado';
+  if (!keepMeter) {
+    storagePercent.textContent = '—';
+    storageCaption.textContent = 'Consumo não verificado';
+  }
   guardState.textContent = 'Bloqueando operações';
+}
+function renderUsage(data) {
+  if (!data?.usage || !data?.limits) return false;
+  const used = Math.max(0, Number(data.usage.storage_bytes || 0));
+  const percent = Math.min(100, used / INTERNAL_STORAGE_LIMIT * 100);
+  storagePercent.textContent = percent.toFixed(1) + '%';
+  storageBar.style.width = percent + '%';
+  storageCaption.textContent = formatBytes(used) + ' de 1 GB';
+  classAUsage.textContent = data.usage.class_a_ops + ' / ' + data.limits.classA;
+  classBUsage.textContent = data.usage.class_b_ops + ' / ' + data.limits.classB;
+  requestUsage.textContent = data.usage.api_requests + ' / ' + data.limits.requests;
+  uploadUsage.textContent = data.usage.uploads + ' / ' + data.limits.uploads;
+  return true;
 }
 function formatBytes(bytes) {
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(0) + ' KB';
@@ -46,20 +61,14 @@ async function refreshProtection() {
   try {
     const response = await fetch('/api/health', { cache: 'no-store' });
     const data = await response.json();
+    const meterAvailable = renderUsage(data);
     if (!response.ok || !data.protectionVerified || !data.uploadsEnabled) {
-      setLocked(data.message || 'Proteção de orçamento não confirmada. Operações pausadas.');
+      setLocked(data.message || 'Proteção de orçamento não confirmada. Operações pausadas.', {
+        keepMeter: Boolean(data.protectionVerified && meterAvailable)
+      });
       return;
     }
     protection = { verified: true, enabled: true };
-    const used = Number(data.usage?.storage_bytes || 0);
-    const percent = Math.min(100, used / INTERNAL_STORAGE_LIMIT * 100);
-    storagePercent.textContent = percent.toFixed(1) + '%';
-    storageBar.style.width = percent + '%';
-    storageCaption.textContent = formatBytes(used) + ' de 1 GB';
-    classAUsage.textContent = data.usage.class_a_ops + ' / ' + data.limits.classA;
-    classBUsage.textContent = data.usage.class_b_ops + ' / ' + data.limits.classB;
-    requestUsage.textContent = data.usage.api_requests + ' / ' + data.limits.requests;
-    uploadUsage.textContent = data.usage.uploads + ' / ' + data.limits.uploads;
     budgetLock.textContent = 'Medidor ativo. Limite total de 1 GB e limite individual de 250 MiB.';
     budgetLock.classList.remove('is-locked');
     systemStatus.innerHTML = '<i></i> Limites monitorados';
