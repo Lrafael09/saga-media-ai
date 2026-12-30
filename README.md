@@ -21,7 +21,7 @@ Central de produção de conteúdo com IA: recebe vídeos, fotos e referências,
 
 - API de saúde com comportamento fail closed.
 - Endpoint de upload R2 com teto de 1 GiB, teto individual de 250 MiB, reconciliação de armazenamento, reserva atômica no D1 e limites internos de Classe A, requisições e uploads.
-- Interface com painel do formigueiro, status do guardião, sessão por chave privada e bloqueio de upload enquanto a proteção não estiver confirmada.
+- Interface com painel do formigueiro, status do guardião, medidor de orçamento e bloqueio de upload enquanto os limites não estiverem confirmados.
 - Migração D1 em migrations/0001_saga_budget.sql.
 - Detalhes e limitações em BUDGET-PROTECTION.md.
 
@@ -30,13 +30,12 @@ Central de produção de conteúdo com IA: recebe vídeos, fotos e referências,
 No Cloudflare Pages, configurar:
 1. R2 binding MEDIA_BUCKET para um bucket exclusivo da SAGA.
 2. D1 binding BUDGET_DB e aplicar migrations/0001_saga_budget.sql.
-3. Secret SAGA_UPLOAD_TOKEN já configurado no Cloudflare Pages. Nunca colocar esse segredo no repositório.
 
 Mesmo com os bindings e o secret já configurados, uploads permanecem desativados porque SAGA_UPLOADS_ENABLED ainda não foi liberado. Só habilitar após a plataforma completa e os testes de bloqueio passarem.
 
 ## Próximas etapas
 
-1. Configurar e testar bindings R2/D1 e a chave privada sem habilitar qualquer plano pago.
+1. Configurar e testar bindings R2/D1 sem habilitar qualquer plano pago.
 2. Adicionar autenticação de usuário, catálogo/listagem e exclusão segura.
 3. Implementar fila de tarefas com limites próprios para cada serviço.
 4. Conectar somente modelos gratuitos/abertos com medição e interrupção automática.
@@ -44,3 +43,11 @@ Mesmo com os bindings e o secret já configurados, uploads permanecem desativado
 6. Adicionar versões, feedback e aprovação humana.
 
 > Os contadores da aplicação não conseguem medir ações feitas diretamente no painel Cloudflare ou por outros sistemas que reutilizem a conta. O bucket deve ser exclusivo e o consumo global da conta deve ser monitorado no painel. Hospedagem estática não executa renderização pesada.
+
+
+## Acesso e referência vocal
+
+- O site não solicita nem utiliza o secret `SAGA_UPLOAD_TOKEN`.
+- Os endpoints de upload ficam acessíveis publicamente; os limites internos, o teto por arquivo e a pausa em caso de falha do medidor continuam ativos. Isso não equivale a autenticação de usuário.
+- A área **Minha voz** grava uma amostra pelo microfone, permite ouvir e enviar o áudio ao bucket como referência. Ela não clona a voz por conta própria.
+- O motor de voz será escolhido pelo usuário numa etapa posterior. Nenhum provedor pago deve ser ativado automaticamente.
