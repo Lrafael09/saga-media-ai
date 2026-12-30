@@ -2,37 +2,45 @@
 
 Central de produção de conteúdo com IA: recebe vídeos, fotos e referências, organiza materiais, planeja edições, renderiza versões para TikTok/Reels e entrega tudo para revisão humana.
 
-## Regras do produto
+## Regras inegociáveis
 
-- Custo recorrente obrigatório: R$ 0. A arquitetura deve respeitar cotas gratuitas e pausar antes de gerar cobranças.
+- Custo recorrente obrigatório: R$ 0. Não habilitar plano pago, upgrade ou billing sem autorização explícita.
+- Armazenamento R2 limitado internamente a **1 GiB** (não usar os 10 GB completos).
+- Bloquear uploads ao atingir o limite interno; bloquear também quando a medição estiver indisponível ou incerta.
+- Limites internos iniciais: Classe A 10.000/mês; Classe B 100.000/mês; API 5.000 requisições/mês; 500 uploads/mês; arquivo individual 250 MiB.
 - Não depender do computador pessoal do usuário.
-- Autonomia criativa para propor e executar edições, aceitando instruções e pedidos de refação.
-- Nenhum vídeo é publicado automaticamente: toda entrega exige revisão e aprovação do usuário.
-- Quatro entregas programadas por dia: 12:00, 15:00, 18:00 e 21:00 (America/Sao_Paulo).
-- Aceitar vídeos verticais e horizontais, fotos, áudio e referências.
-- Adaptar horizontal para visualização mobile sem esticar: reenquadramento, fundo desfocado ou composição vertical.
-- Preservar originais e metadados; excluir arquivos somente após confirmação explícita do usuário.
-- Manter análises e preferências separadas dos arquivos de mídia.
-- Priorizar exportação limpa para redes sociais, evitando recompressões desnecessárias.
+- Autonomia criativa com prompts, correções e refações, subordinada ao guardião de orçamento.
+- Nenhum vídeo é publicado automaticamente: toda entrega exige aprovação explícita do usuário.
+- Quatro entregas planejadas por dia: 12:00, 15:00, 18:00 e 21:00 (America/Sao_Paulo).
+- Aceitar vídeos verticais/horizontais, fotos, áudio e referências.
+- Adaptar horizontal para mobile sem esticar: reenquadramento, fundo desfocado ou composição vertical.
+- Preservar originais e metadados; excluir arquivos somente após confirmação explícita.
+- Exportar para redes sociais sem recompressões desnecessárias.
 
-## Estado atual
+## Estado implementado nesta etapa
 
-Primeira etapa: protótipo navegável do painel, sem backend, upload real, IA ou renderização conectados ainda. A interface usa dados demonstrativos.
+- API de saúde com comportamento fail closed.
+- Endpoint de upload R2 com teto de 1 GiB, teto individual de 250 MiB, reconciliação de armazenamento, reserva atômica no D1 e limites internos de Classe A, requisições e uploads.
+- Interface com painel do formigueiro, status do guardião, sessão por chave privada e bloqueio de upload enquanto a proteção não estiver confirmada.
+- Migração D1 em migrations/0001_saga_budget.sql.
+- Detalhes e limitações em BUDGET-PROTECTION.md.
 
-## Estrutura
+## Configuração necessária antes de habilitar uploads
 
-- `index.html`: painel web.
-- `styles.css`: identidade visual e layout responsivo.
-- `app.js`: interações demonstrativas do protótipo.
+No Cloudflare Pages, configurar:
+1. R2 binding MEDIA_BUCKET para um bucket exclusivo da SAGA.
+2. D1 binding BUDGET_DB e aplicar migrations/0001_saga_budget.sql.
+3. Secret SAGA_UPLOAD_TOKEN com valor aleatório forte. Nunca colocar esse segredo no repositório.
+
+Sem todos os três itens, a API mantém uploads bloqueados. Não considerar upload operacional até a configuração e os testes de bloqueio passarem.
 
 ## Próximas etapas
 
-1. Validar o painel e o fluxo de revisão.
-2. Definir armazenamento de mídia e banco de dados dentro das cotas gratuitas disponíveis.
-3. Implementar upload real, catálogo de ativos e controle de capacidade.
-4. Implementar fila de tarefas, agendamento e processamento de vídeo.
-5. Conectar modelos de IA gratuitos/abertos com limites transparentes.
-6. Implementar renderização FFmpeg em infraestrutura remota compatível com o orçamento zero.
-7. Adicionar histórico de feedback, versões e aprovação humana.
+1. Configurar e testar bindings R2/D1 e a chave privada sem habilitar qualquer plano pago.
+2. Adicionar autenticação de usuário, catálogo/listagem e exclusão segura.
+3. Implementar fila de tarefas com limites próprios para cada serviço.
+4. Conectar somente modelos gratuitos/abertos com medição e interrupção automática.
+5. Implementar renderização FFmpeg remota apenas se houver infraestrutura gratuita verificável.
+6. Adicionar versões, feedback e aprovação humana.
 
-> Importante: hospedagem estática gratuita não executa renderizações pesadas. O motor de vídeo e a IA serão conectados em etapas próprias, após validar limites, disponibilidade e política de cobrança de cada serviço.
+> Os contadores da aplicação não conseguem medir ações feitas diretamente no painel Cloudflare ou por outros sistemas que reutilizem a conta. O bucket deve ser exclusivo e o consumo global da conta deve ser monitorado no painel. Hospedagem estática não executa renderização pesada.
