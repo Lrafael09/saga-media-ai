@@ -47,7 +47,6 @@ Quando os bindings R2 e D1 estiverem disponíveis no runtime, o medidor verifica
 
 ## Acesso e referência vocal
 
-- O site não solicita nem utiliza o secret `SAGA_UPLOAD_TOKEN`.
 - Os endpoints de upload ficam acessíveis publicamente; os limites internos, o teto por arquivo e a pausa em caso de falha do medidor continuam ativos. Isso não equivale a autenticação de usuário.
 - A área **Minha voz** grava uma amostra pelo microfone, permite ouvir e enviar o áudio ao bucket como referência. Ela não clona a voz por conta própria.
 - O motor de voz será escolhido pelo usuário numa etapa posterior. Nenhum provedor pago deve ser ativado automaticamente.
