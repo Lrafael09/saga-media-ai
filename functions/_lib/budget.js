@@ -10,9 +10,8 @@ export function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 }
 export function monthKey() { return new Date().toISOString().slice(0, 7); }
-export function isConfigured(env) { return Boolean(env.MEDIA_BUCKET && env.BUDGET_DB && env.SAGA_UPLOAD_TOKEN && env.SAGA_UPLOADS_ENABLED === 'true'); }
-export function authorized(request, env) {
-  return Boolean(env.SAGA_UPLOAD_TOKEN) && (request.headers.get("authorization") || "") === ("Bearer " + env.SAGA_UPLOAD_TOKEN);
+export function isConfigured(env) {
+  return Boolean(env.MEDIA_BUCKET && env.BUDGET_DB && env.SAGA_UPLOADS_ENABLED === "true");
 }
 export async function getUsage(db) {
   const key = monthKey();
